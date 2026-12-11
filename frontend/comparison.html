@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Classical vs Quantum Comparison | Quantum Road Maintenance System</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="app-layout">
+    <aside class="sidebar" id="appSidebar"></aside>
+    <div class="main-wrapper">
+      <header class="topbar" id="appTopbar"></header>
+      <main class="content-area">
+        <div class="gov-alert gov-alert-info">
+          <i data-lucide="info" style="width:18px;height:18px;flex-shrink:0;"></i>
+          <div>
+            <strong>Fair Academic Benchmarking:</strong> Both Classical Branch-and-Bound and Quantum QAOA (Qiskit AerSimulator) are executed on the <strong>exact same subset of roads, time slots, teams, weights, and constraints</strong>. Simulator execution reflects classical circuit simulation overhead and demonstrates the QAOA methodology rather than claiming quantum hardware advantage.
+          </div>
+        </div>
+
+        <div class="card-panel">
+          <div class="card-header-flex">
+            <h3 class="card-title"><i data-lucide="git-compare"></i> Configure Identical Benchmark Run</h3>
+          </div>
+          <form id="compareForm">
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="cmpBudget">Available Budget (INR)</label>
+                <input type="number" id="cmpBudget" class="form-control-gov" value="500000" min="10000" step="5000" required />
+              </div>
+              <div class="form-group">
+                <label for="cmpSlots">Time Slots</label>
+                <select id="cmpSlots" class="form-control-gov">
+                  <option value="3">3 Time Slots</option>
+                  <option value="4" selected>4 Time Slots</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="cmpReps">QAOA Depth (reps p)</label>
+                <select id="cmpReps" class="form-control-gov">
+                  <option value="1" selected>p = 1</option>
+                  <option value="2">p = 2</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="cmpRoadLimit">Max Roads in Identical Set</label>
+                <select id="cmpRoadLimit" class="form-control-gov">
+                  <option value="3">Top 3 Roads (12 Qubits)</option>
+                  <option value="4" selected>Top 4 Roads (16 Qubits)</option>
+                </select>
+              </div>
+            </div>
+            <button type="submit" id="runCompareBtn" class="btn-gov btn-gov-primary mt-3">
+              <i data-lucide="play-circle"></i> Run Classical vs Quantum Comparison
+            </button>
+          </form>
+        </div>
+
+        <div id="compareResultSection" class="d-none">
+          <section class="kpi-grid" id="compareCards"></section>
+          <div id="compareScientificNote" class="gov-alert gov-alert-warning"></div>
+
+          <div class="two-col-grid">
+            <div class="card-panel">
+              <div class="card-header-flex"><h3 class="card-title"><i data-lucide="bar-chart-2"></i> Objective &amp; Cost Metrics</h3></div>
+              <div class="chart-box"><canvas id="cmpMetricsChart"></canvas></div>
+            </div>
+            <div class="card-panel">
+              <div class="card-header-flex"><h3 class="card-title"><i data-lucide="clock"></i> Execution Time Comparison (Seconds)</h3></div>
+              <div class="chart-box"><canvas id="cmpTimeChart"></canvas></div>
+            </div>
+          </div>
+
+          <div class="card-panel">
+            <div class="card-header-flex"><h3 class="card-title"><i data-lucide="table"></i> Side-by-Side Metric Comparison</h3></div>
+            <div class="table-responsive-wrap">
+              <table class="gov-table">
+                <thead><tr><th>Metric</th><th>Classical Solver</th><th>Quantum QAOA</th></tr></thead>
+                <tbody id="cmpMetricsTable"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="two-col-grid">
+            <div class="card-panel">
+              <div class="card-header-flex"><h3 class="card-title">Classical Schedule Output</h3></div>
+              <div class="table-responsive-wrap">
+                <table class="gov-table">
+                  <thead><tr><th>Road</th><th>Date &amp; Slot</th><th>Team</th><th>Disruption</th></tr></thead>
+                  <tbody id="cmpClassicalSched"></tbody>
+                </table>
+              </div>
+            </div>
+            <div class="card-panel">
+              <div class="card-header-flex"><h3 class="card-title">Quantum QAOA Schedule Output</h3></div>
+              <div class="table-responsive-wrap">
+                <table class="gov-table">
+                  <thead><tr><th>Road</th><th>Date &amp; Slot</th><th>Team</th><th>Disruption</th></tr></thead>
+                  <tbody id="cmpQuantumSched"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="js/main.js"></script>
+  <script src="js/comparison.js"></script>
+</body>
+</html>

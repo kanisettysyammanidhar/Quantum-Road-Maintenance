@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Traffic Analysis | Quantum Road Maintenance System</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="app-layout">
+    <aside class="sidebar" id="appSidebar"></aside>
+    <div class="main-wrapper">
+      <header class="topbar" id="appTopbar"></header>
+      <main class="content-area">
+        <div class="gov-alert gov-alert-warning">
+          <i data-lucide="alert-circle" style="width:18px;height:18px;flex-shrink:0;"></i>
+          <div>
+            <strong>Simulated / Manual Traffic Data Notice:</strong> All traffic disruption scores and peak-window values displayed below are simulated academic sample data or manually entered admin estimates. No live external traffic API is connected.
+          </div>
+        </div>
+
+        <section class="kpi-grid">
+          <div class="kpi-card"><div><div class="kpi-label">Monitored Roads</div><div class="kpi-value" id="tTotal">-</div></div><div class="kpi-icon kpi-blue"><i data-lucide="activity"></i></div></div>
+          <div class="kpi-card"><div><div class="kpi-label">Heavy-Traffic Corridors</div><div class="kpi-value" id="tHeavy">-</div></div><div class="kpi-icon kpi-red"><i data-lucide="flame"></i></div></div>
+          <div class="kpi-card"><div><div class="kpi-label">Off-Peak Candidates</div><div class="kpi-value" id="tOffPeak">-</div></div><div class="kpi-icon kpi-teal"><i data-lucide="moon"></i></div></div>
+          <div class="kpi-card"><div><div class="kpi-label">Avg Disruption Score</div><div class="kpi-value" id="tAvg">-</div></div><div class="kpi-icon kpi-orange"><i data-lucide="gauge"></i></div></div>
+        </section>
+
+        <div class="two-col-grid">
+          <div class="card-panel">
+            <div class="card-header-flex"><h3 class="card-title"><i data-lucide="bar-chart"></i> Estimated Traffic Disruption by Road</h3></div>
+            <div class="chart-box" style="height:300px;"><canvas id="trafficDisruptionChart"></canvas></div>
+          </div>
+
+          <div class="card-panel">
+            <div class="card-header-flex"><h3 class="card-title"><i data-lucide="edit"></i> Update / Enter Traffic Observation</h3></div>
+            <form id="trafficForm">
+              <div class="form-grid">
+                <div class="form-group">
+                  <label for="tRoadId">Select Road</label>
+                  <select id="tRoadId" class="form-control-gov" required></select>
+                </div>
+                <div class="form-group">
+                  <label for="tLevel">Traffic Level</label>
+                  <select id="tLevel" class="form-control-gov" required>
+                    <option value="Low">Low</option>
+                    <option value="Medium">Medium</option>
+                    <option value="High">High</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="tDisruption">Estimated Disruption (0-100)</label>
+                  <input type="number" id="tDisruption" class="form-control-gov" min="0" max="100" step="0.5" value="75" required />
+                </div>
+                <div class="form-group">
+                  <label for="tPeriod">Observed Peak / Time Window</label>
+                  <select id="tPeriod" class="form-control-gov">
+                    <option value="Peak Morning (08:00-12:00)">Peak Morning (08:00-12:00)</option>
+                    <option value="Mid-Day (12:00-16:00)">Mid-Day (12:00-16:00)</option>
+                    <option value="Peak Evening (16:00-20:00)">Peak Evening (16:00-20:00)</option>
+                    <option value="Night Off-Peak (22:00-04:00)">Night Off-Peak (22:00-04:00)</option>
+                  </select>
+                </div>
+                <div class="form-group" style="grid-column:1/-1;">
+                  <label for="tAltRoute">Alternative Detour Route</label>
+                  <input type="text" id="tAltRoute" class="form-control-gov" placeholder="e.g., Parallel Service Lane via Sector 2" />
+                </div>
+              </div>
+              <button type="submit" class="btn-gov btn-gov-primary mt-3">
+                <i data-lucide="save"></i> Save Traffic Observation
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <div class="card-panel">
+          <div class="card-header-flex">
+            <h3 class="card-title"><i data-lucide="route"></i> Traffic Impact, Off-Peak Suitability &amp; Detour Routes</h3>
+          </div>
+          <div class="table-responsive-wrap">
+            <table class="gov-table">
+              <thead>
+                <tr>
+                  <th>Road Name</th>
+                  <th>Area</th>
+                  <th>Traffic Level</th>
+                  <th>Est. Disruption</th>
+                  <th>Observed Window</th>
+                  <th>Recommended Slot</th>
+                  <th>Alternative Route</th>
+                  <th>Source</th>
+                </tr>
+              </thead>
+              <tbody id="trafficTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="js/main.js"></script>
+  <script src="js/traffic.js"></script>
+</body>
+</html>

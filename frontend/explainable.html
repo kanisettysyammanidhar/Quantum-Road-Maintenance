@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Explainable Scheduling | Quantum Road Maintenance System</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="app-layout">
+    <aside class="sidebar" id="appSidebar"></aside>
+    <div class="main-wrapper">
+      <header class="topbar" id="appTopbar"></header>
+      <main class="content-area">
+        <div class="gov-alert gov-alert-info">
+          <i data-lucide="message-square-text" style="width:18px;height:18px;flex-shrink:0;"></i>
+          <div>
+            <strong>Transparent Decision Explanations:</strong> Every justification below is generated deterministically from actual road condition, traffic level, emergency route protection, conflict constraints, and team availability in the selected schedule.
+          </div>
+        </div>
+
+        <div class="card-panel">
+          <div class="card-header-flex">
+            <h3 class="card-title"><i data-lucide="sparkles"></i> Generate Fresh Explainable Schedule</h3>
+            <div class="d-flex gap-2">
+              <button type="button" id="explainQuantumBtn" class="btn-gov btn-gov-secondary btn-sm">Run &amp; Explain Quantum QAOA</button>
+              <button type="button" id="explainClassicalBtn" class="btn-gov btn-gov-primary btn-sm">Run &amp; Explain Classical</button>
+            </div>
+          </div>
+          <div id="explainRunContainer"></div>
+        </div>
+
+        <div class="card-panel">
+          <div class="card-header-flex">
+            <h3 class="card-title"><i data-lucide="file-check-2"></i> Saved Schedule Explanations (From Database)</h3>
+          </div>
+          <div id="savedExplainList"></div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="js/main.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", async () => {
+      const user = await ensureAuthenticated(
+        "Explainable Scheduling",
+        "Human-Readable Justifications for Public Works & Traffic Authorities"
+      );
+      if (!user) return;
+
+      await loadSavedExplanations();
+      await loadLatestRunExplanations();
+
+      document.getElementById("explainQuantumBtn").addEventListener("click", () => runExplain("quantum"));
+      document.getElementById("explainClassicalBtn").addEventListener("click", () => runExplain("classical"));
+    });
+
+    async function runExplain(method) {
+      const btn = document.getElementById(method === "quantum" ? "explainQuantumBtn" : "explainClassicalBtn");
+      const orig = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = "Computing...";
+      try {
+        const res = await apiFetch(`/api/optimize/${method}`, { method: "POST", body: JSON.stringify({}) });
+        renderExplainCards("explainRunContainer", res.schedules || [], res.algorithm);
+        showToast("Generated explainable schedule.", "success");
+      } catch (err) {
+        showToast(err.message, "error");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = orig;
+      }
+    }
+
+    async function loadLatestRunExplanations() {
+      try {
+        const res = await apiFetch("/api/optimize/results?limit=1");
+        const runs = res.results || [];
+        if (!runs.length) {
+          document.getElementById("explainRunContainer").innerHTML =
+            `<p class="text-muted mb-0">Click one of the buttons above to run an optimization and view real-time explanations.</p>`;
+          return;
+        }
+        const details = JSON.parse(runs[0].details_json || "{}");
+        renderExplainCards("explainRunContainer", details.schedules || [], runs[0].algorithm);
+      } catch {
+        // Ignore parse issues
+      }
+    }
+
+    async function loadSavedExplanations() {
+      try {
+        const res = await apiFetch("/api/schedules");
+        renderExplainCards("savedExplainList", res.schedules || [], "Saved Schedule");
+      } catch (err) {
+        showToast(err.message, "error");
+      }
+    }
+
+    function renderExplainCards(containerId, items, label) {
+      const container = document.getElementById(containerId);
+      if (!items.length) {
+        container.innerHTML = `<p class="text-muted mb-0">No schedules available to explain.</p>`;
+        return;
+      }
+      container.innerHTML = items.map((s) => `
+        <div class="card-panel mb-3" style="border-left:4px solid var(--primary);margin-bottom:12px;">
+          <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-2">
+            <div>
+              <strong style="font-size:15px;">${escapeHtml(s.road_name)}</strong>
+              <span class="text-muted ms-2" style="font-size:12.5px;">${escapeHtml(s.location || "")}</span>
+            </div>
+            <div class="d-flex gap-1 flex-wrap">
+              ${priorityBadge(s.priority || "Medium")}
+              ${trafficBadge(s.traffic_level || "Medium")}
+              ${statusBadge(s.schedule_status || "Recommended")}
+            </div>
+          </div>
+          <div class="text-muted mb-2" style="font-size:12.5px;">
+            <strong>Slot:</strong> ${escapeHtml(s.maintenance_date)} (${escapeHtml(s.start_time)}-${escapeHtml(s.end_time)}) &nbsp;|&nbsp;
+            <strong>Team:</strong> ${escapeHtml(s.assigned_team)} &nbsp;|&nbsp;
+            <strong>Method:</strong> ${escapeHtml(s.optimization_method || label)}
+          </div>
+          <div style="font-size:13.5px;color:#1E293B;background:#F8FAFC;padding:10px 12px;border-radius:6px;border:1px solid #E2E8F0;">
+            ${escapeHtml(s.explanation || "No explanation recorded.")}
+          </div>
+        </div>
+      `).join("");
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reports &amp; Notifications | Quantum Road Maintenance System</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="app-layout">
+    <aside class="sidebar" id="appSidebar"></aside>
+    <div class="main-wrapper">
+      <header class="topbar" id="appTopbar"></header>
+      <main class="content-area">
+        <div class="card-panel">
+          <div class="card-header-flex">
+            <h3 class="card-title"><i data-lucide="file-bar-chart"></i> Generate &amp; Export Reports</h3>
+          </div>
+          <div class="d-flex flex-wrap gap-3 align-items-end">
+            <div class="form-group" style="min-width:280px;">
+              <label for="reportTypeSelect">Select Report Type</label>
+              <select id="reportTypeSelect" class="form-control-gov">
+                <option value="schedule">Road Maintenance Schedule Report</option>
+                <option value="condition">Road Condition Report</option>
+                <option value="traffic">Traffic Disruption Report (Simulated)</option>
+                <option value="cost">Maintenance Cost Report</option>
+                <option value="comparison">Classical vs Quantum Comparison Report</option>
+                <option value="completed">Completed Maintenance Report</option>
+              </select>
+            </div>
+            <button type="button" id="previewReportBtn" class="btn-gov btn-gov-primary">
+              <i data-lucide="eye"></i> Load Report Preview
+            </button>
+            <button type="button" id="exportCsvBtn" class="btn-gov btn-gov-secondary">
+              <i data-lucide="file-spreadsheet"></i> Export CSV
+            </button>
+            <button type="button" id="exportPdfBtn" class="btn-gov btn-gov-danger">
+              <i data-lucide="file-text"></i> Export PDF
+            </button>
+          </div>
+        </div>
+
+        <div class="card-panel">
+          <div class="card-header-flex">
+            <h3 class="card-title" id="reportPreviewTitle">Report Preview</h3>
+          </div>
+          <div class="table-responsive-wrap">
+            <table class="gov-table">
+              <thead id="reportHead"></thead>
+              <tbody id="reportBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card-panel">
+          <div class="card-header-flex">
+            <h3 class="card-title"><i data-lucide="bell-ring" style="color:var(--warning)"></i> System Alerts &amp; Notifications</h3>
+          </div>
+          <div id="notificationsContainer"></div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="js/main.js"></script>
+  <script src="js/reports.js"></script>
+</body>
+</html>

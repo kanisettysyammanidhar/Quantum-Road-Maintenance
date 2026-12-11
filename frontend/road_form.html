@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Add / Edit Road | Quantum Road Maintenance System</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="app-layout">
+    <aside class="sidebar" id="appSidebar"></aside>
+    <div class="main-wrapper">
+      <header class="topbar" id="appTopbar"></header>
+      <main class="content-area">
+        <div class="card-panel" style="max-width:900px;">
+          <div class="card-header-flex">
+            <h3 class="card-title" id="roadFormHeading"><i data-lucide="plus-circle"></i> Add New Road</h3>
+            <a href="roads.html" class="btn-gov btn-gov-outline btn-sm"><i data-lucide="arrow-left"></i> Back to Road List</a>
+          </div>
+
+          <div id="roadFormError" class="gov-alert gov-alert-danger d-none"></div>
+
+          <form id="roadForm">
+            <input type="hidden" id="roadIdField" />
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="roadName">Road Name *</label>
+                <input type="text" id="roadName" class="form-control-gov" required placeholder="e.g., Central Ring Bypass" />
+              </div>
+              <div class="form-group">
+                <label for="roadLocation">Location / Address * <span class="text-muted fw-normal">(updates map live)</span></label>
+                <div class="d-flex gap-2">
+                  <input type="text" id="roadLocation" class="form-control-gov" required placeholder="e.g., Koramangala 4th Block or Sector 12" />
+                  <button type="button" id="locateRoadAddrBtn" class="btn-gov btn-gov-secondary btn-sm" style="white-space:nowrap;">Locate</button>
+                </div>
+                <div id="roadGeocodeHint" class="text-muted mt-1" style="font-size:11.5px;"></div>
+              </div>
+              <div class="form-group">
+                <label for="roadArea">Area / Zone *</label>
+                <input type="text" id="roadArea" class="form-control-gov" required placeholder="e.g., Zone A" />
+              </div>
+              <div class="form-group">
+                <label for="roadCondition">Road Condition *</label>
+                <select id="roadCondition" class="form-control-gov" required>
+                  <option value="Good">Good</option>
+                  <option value="Moderate">Moderate</option>
+                  <option value="Poor" selected>Poor</option>
+                  <option value="Critical">Critical</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="trafficLevel">Traffic Level *</label>
+                <select id="trafficLevel" class="form-control-gov" required>
+                  <option value="Low">Low</option>
+                  <option value="Medium" selected>Medium</option>
+                  <option value="High">High</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="roadPriority">Priority *</label>
+                <select id="roadPriority" class="form-control-gov" required>
+                  <option value="Low">Low</option>
+                  <option value="Medium">Medium</option>
+                  <option value="High" selected>High</option>
+                  <option value="Emergency">Emergency</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="repairCost">Estimated Repair Cost (INR) *</label>
+                <input type="number" id="repairCost" class="form-control-gov" min="1000" step="500" required placeholder="65000" />
+              </div>
+              <div class="form-group">
+                <label for="repairDuration">Repair Duration (Hours) *</label>
+                <input type="number" id="repairDuration" class="form-control-gov" min="1" max="24" required placeholder="4" />
+              </div>
+              <div class="form-group">
+                <label for="preferredTeam">Available Maintenance Team</label>
+                <select id="preferredTeam" class="form-control-gov">
+                  <option value="Team Alpha">Team Alpha</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="emergencyRoute">Emergency Route *</label>
+                <select id="emergencyRoute" class="form-control-gov" required>
+                  <option value="false">No</option>
+                  <option value="true">Yes</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="maintenanceStatus">Maintenance Status *</label>
+                <select id="maintenanceStatus" class="form-control-gov" required>
+                  <option value="Pending">Pending</option>
+                  <option value="Scheduled">Scheduled</option>
+                  <option value="In Progress">In Progress</option>
+                  <option value="Completed">Completed</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="roadLat">Latitude</label>
+                <input type="number" id="roadLat" class="form-control-gov" step="0.00001" value="12.97160" />
+              </div>
+              <div class="form-group">
+                <label for="roadLng">Longitude</label>
+                <input type="number" id="roadLng" class="form-control-gov" step="0.00001" value="77.59460" />
+              </div>
+            </div>
+
+            <div class="mt-3">
+              <label class="fw-semibold mb-1 d-block" style="font-size:12.5px;">Live Map Preview (type Location above or click map to update coordinates)</label>
+              <div id="roadFormMap" style="height:260px;border-radius:8px;border:1px solid var(--border);"></div>
+            </div>
+
+            <div class="mt-4 d-flex gap-2">
+              <button type="submit" id="saveRoadBtn" class="btn-gov btn-gov-primary">
+                <i data-lucide="save"></i> Save Road Record
+              </button>
+              <a href="roads.html" class="btn-gov btn-gov-outline">Cancel</a>
+            </div>
+          </form>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="js/main.js"></script>
+  <script src="js/map_helper.js"></script>
+  <script src="js/roads.js"></script>
+</body>
+</html>

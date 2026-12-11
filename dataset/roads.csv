@@ -1,0 +1,13 @@
+road_id,road_name,location,area,road_condition,traffic_level,priority,repair_cost,repair_duration,emergency_route,maintenance_status
+1,MG Road Arterial,Central Business District,Zone A,Critical,High,Emergency,85000,4,Yes,Pending
+2,NH-44 Hospital Corridor,Medical College Junction,Zone A,Poor,High,Emergency,95000,5,Yes,Pending
+3,Outer Ring Road East,Tech Park Sector 4,Zone B,Critical,High,High,110000,6,No,Pending
+4,Station Approach Road,Railway Terminus North,Zone A,Poor,Medium,High,62000,4,No,Scheduled
+5,Riverfront Bypass,East Bridge Corridor,Zone C,Moderate,High,Medium,74000,5,No,Pending
+6,University Avenue,Knowledge Park Gate 2,Zone B,Poor,Medium,High,55000,3,No,Pending
+7,Industrial Estate Link,MIDC Phase II,Zone D,Critical,Medium,High,88000,6,No,In Progress
+8,Lakeside Boulevard,Green Belt West,Zone C,Moderate,Low,Medium,42000,3,No,Pending
+9,Market Square Lane,Old City Bazaar,Zone A,Poor,High,Medium,48000,4,No,Pending
+10,Airport Express Spur,Terminal 2 Access,Zone D,Good,High,Low,36000,3,Yes,Completed
+11,Suburban Link Road,Maple Colony Phase 1,Zone C,Moderate,Low,Low,31000,3,No,Pending
+12,Harbor Freight Corridor,Port Gate 3,Zone D,Good,Medium,Low,52000,4,No,Completed

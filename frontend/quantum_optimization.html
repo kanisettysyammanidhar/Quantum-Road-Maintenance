@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quantum QAOA Optimization | Quantum Road Maintenance System</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body data-opt-mode="quantum">
+  <div class="app-layout">
+    <aside class="sidebar" id="appSidebar"></aside>
+    <div class="main-wrapper">
+      <header class="topbar" id="appTopbar"></header>
+      <main class="content-area">
+        <div class="gov-alert gov-alert-info">
+          <i data-lucide="cpu" style="width:18px;height:18px;flex-shrink:0;"></i>
+          <div>
+            <strong>Qiskit QAOA Simulator Engine:</strong> Converts road-to-slot assignment, conflict penalties, emergency route protection, and budget constraints into a QUBO solved via QAOA on <code>Qiskit AerSimulator (SamplerV2)</code>. For practical simulation speed, up to 4 selected roads x 4 time slots (16 qubits) are encoded per run.
+          </div>
+        </div>
+
+        <div class="card-panel">
+          <div class="card-header-flex">
+            <h3 class="card-title"><i data-lucide="sliders-horizontal"></i> Quantum Optimization Parameters</h3>
+          </div>
+          <form id="optForm">
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="optStartDate">Start Date</label>
+                <input type="date" id="optStartDate" class="form-control-gov" value="2026-12-07" required />
+              </div>
+              <div class="form-group">
+                <label for="optEndDate">End Date</label>
+                <input type="date" id="optEndDate" class="form-control-gov" value="2026-12-10" required />
+              </div>
+              <div class="form-group">
+                <label for="optBudget">Available Budget (INR)</label>
+                <input type="number" id="optBudget" class="form-control-gov" value="500000" min="10000" step="5000" required />
+              </div>
+              <div class="form-group">
+                <label for="optSlots">Time Slots</label>
+                <select id="optSlots" class="form-control-gov">
+                  <option value="3">3 Time Slots</option>
+                  <option value="4" selected>4 Time Slots</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="optReps">QAOA Circuit Depth (reps p)</label>
+                <select id="optReps" class="form-control-gov">
+                  <option value="1" selected>p = 1 (Fast)</option>
+                  <option value="2">p = 2 (Deeper Ansatz)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="w1">W1 (Traffic Disruption)</label>
+                <input type="number" id="w1" class="form-control-gov" value="1.0" step="0.1" min="0" />
+              </div>
+              <div class="form-group">
+                <label for="w2">W2 (Maintenance Cost)</label>
+                <input type="number" id="w2" class="form-control-gov" value="0.5" step="0.1" min="0" />
+              </div>
+              <div class="form-group">
+                <label for="w3">W3 (Priority Delay)</label>
+                <input type="number" id="w3" class="form-control-gov" value="1.5" step="0.1" min="0" />
+              </div>
+              <div class="form-group">
+                <label for="w4">W4 (Conflict Penalty)</label>
+                <input type="number" id="w4" class="form-control-gov" value="2.5" step="0.1" min="0" />
+              </div>
+            </div>
+
+            <div class="mt-3">
+              <label class="fw-semibold mb-2 d-block" style="font-size:13px;">Select Roads for QAOA Simulation (Max 4 recommended for &le;16 qubits; leave default for top priority pending roads):</label>
+              <div id="roadCheckboxes" class="d-flex flex-wrap gap-2"></div>
+            </div>
+
+            <div class="mt-4 d-flex gap-2 flex-wrap">
+              <button type="submit" id="runOptBtn" class="btn-gov btn-gov-secondary">
+                <i data-lucide="play"></i> Execute Quantum QAOA Optimization
+              </button>
+              <button type="button" id="saveOptSchedulesBtn" class="btn-gov btn-gov-primary d-none">
+                <i data-lucide="save"></i> Save Recommended Schedule
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Results Container -->
+        <div id="optResultSection" class="d-none">
+          <section class="kpi-grid" id="optMetricsGrid"></section>
+          <div id="optNoticeBox" class="gov-alert gov-alert-info"></div>
+
+          <div class="card-panel">
+            <div class="card-header-flex">
+              <h3 class="card-title"><i data-lucide="calendar-check"></i> QAOA Recommended Maintenance Schedule</h3>
+            </div>
+            <div class="table-responsive-wrap">
+              <table class="gov-table">
+                <thead>
+                  <tr>
+                    <th>Road Name</th>
+                    <th>Priority</th>
+                    <th>Traffic</th>
+                    <th>Date</th>
+                    <th>Time Window</th>
+                    <th>Assigned Team</th>
+                    <th>Est. Cost</th>
+                    <th>Disruption</th>
+                    <th>Explainable Justification</th>
+                  </tr>
+                </thead>
+                <tbody id="optScheduleBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="js/main.js"></script>
+  <script src="js/optimization.js"></script>
+</body>
+</html>

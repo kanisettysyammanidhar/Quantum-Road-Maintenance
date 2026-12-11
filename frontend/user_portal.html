@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Citizen Dashboard &amp; Road Reporting | Quantum Road Maintenance System</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="app-layout">
+    <!-- Citizen Navigation Sidebar -->
+    <aside class="sidebar" id="citizenSidebar">
+      <div class="sidebar-brand">
+        <div class="brand-icon"><i data-lucide="map-pin"></i></div>
+        <div>
+          <h1>Citizen Portal</h1>
+          <span>Road Complaint &amp; GPS System</span>
+        </div>
+      </div>
+      <ul class="sidebar-nav">
+        <li class="sidebar-section-title">Citizen Services</li>
+        <li><button type="button" class="citizen-nav-btn active" data-section="secDashboard"><i data-lucide="layout-dashboard"></i><span>Dashboard</span></button></li>
+        <li><button type="button" class="citizen-nav-btn" data-section="secReport"><i data-lucide="alert-triangle"></i><span>Report a Road Problem</span></button></li>
+        <li><button type="button" class="citizen-nav-btn" data-section="secMyReports"><i data-lucide="list-checks"></i><span>My Reports</span></button></li>
+        <li><button type="button" class="citizen-nav-btn" data-section="secTrack"><i data-lucide="search"></i><span>Track Complaint</span></button></li>
+        <li><button type="button" class="citizen-nav-btn" data-section="secMapView"><i data-lucide="navigation"></i><span>Map View &amp; Live GPS</span></button></li>
+        <li><button type="button" class="citizen-nav-btn" data-section="secNotifications"><i data-lucide="bell"></i><span>Notifications</span></button></li>
+        <li class="sidebar-section-title">Account</li>
+        <li><a href="user_profile.html"><i data-lucide="user-cog"></i><span>My Profile</span></a></li>
+        <li><button type="button" class="citizen-nav-btn" data-section="secSecurity"><i data-lucide="shield-check"></i><span>Security &amp; Privacy</span></button></li>
+        <li><button type="button" id="sidebarLogoutBtn"><i data-lucide="log-out"></i><span>Logout</span></button></li>
+      </ul>
+    </aside>
+    <div class="sidebar-backdrop" id="citizenBackdrop"></div>
+
+    <div class="main-wrapper">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="mobile-menu-btn" id="citizenMenuBtn" type="button" aria-label="Toggle Menu">
+            <i data-lucide="menu"></i>
+          </button>
+          <div>
+            <h2 class="topbar-title">Citizen Road Complaint Portal</h2>
+            <div class="topbar-subtitle">Submit Complaints, Pin Exact Map Locations &amp; Track Repairs</div>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <span id="liveSharingBadge" class="live-pulse-badge d-none"><span class="live-dot"></span> LIVE LOCATION SHARING</span>
+          <a href="user_profile.html" class="user-pill" style="text-decoration:none;color:inherit;">
+            <i data-lucide="user" style="width:15px;height:15px;color:var(--secondary)"></i>
+            <span id="portalUserName">Citizen</span>
+          </a>
+          <button type="button" id="userLogoutBtn" class="btn-gov btn-gov-outline btn-sm">
+            <i data-lucide="log-out" style="width:14px;height:14px;"></i> Logout
+          </button>
+        </div>
+      </header>
+
+      <main class="content-area">
+        <!-- 1. Citizen Dashboard Section -->
+        <section id="secDashboard" class="citizen-section">
+          <section class="kpi-grid">
+            <div class="kpi-card"><div><div class="kpi-label">Total Submitted</div><div class="kpi-value" id="cStatTotal">0</div></div><div class="kpi-icon kpi-blue"><i data-lucide="file-text"></i></div></div>
+            <div class="kpi-card"><div><div class="kpi-label">Pending Reports</div><div class="kpi-value" id="cStatPending">0</div></div><div class="kpi-icon kpi-orange"><i data-lucide="clock"></i></div></div>
+            <div class="kpi-card"><div><div class="kpi-label">Under Review</div><div class="kpi-value" id="cStatReview">0</div></div><div class="kpi-icon kpi-blue"><i data-lucide="eye"></i></div></div>
+            <div class="kpi-card"><div><div class="kpi-label">Verified Reports</div><div class="kpi-value" id="cStatVerified">0</div></div><div class="kpi-icon kpi-teal"><i data-lucide="check-circle"></i></div></div>
+            <div class="kpi-card"><div><div class="kpi-label">Scheduled Repairs</div><div class="kpi-value" id="cStatScheduled">0</div></div><div class="kpi-icon kpi-teal"><i data-lucide="calendar-check"></i></div></div>
+            <div class="kpi-card"><div><div class="kpi-label">Completed</div><div class="kpi-value" id="cStatCompleted">0</div></div><div class="kpi-icon kpi-green"><i data-lucide="check-circle-2"></i></div></div>
+          </section>
+
+          <div class="two-col-grid">
+            <div class="card-panel">
+              <div class="card-header-flex">
+                <h3 class="card-title"><i data-lucide="clipboard-list"></i> Recent Complaints</h3>
+                <button type="button" class="btn-gov btn-gov-secondary btn-sm jump-section-btn" data-target="secReport">
+                  <i data-lucide="plus"></i> Report Road Problem
+                </button>
+              </div>
+              <div class="table-responsive-wrap">
+                <table class="gov-table">
+                  <thead><tr><th>Complaint ID</th><th>Road &amp; Issue</th><th>Date</th><th>Status</th></tr></thead>
+                  <tbody id="cRecentBody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card-panel">
+              <div class="card-header-flex">
+                <h3 class="card-title"><i data-lucide="bell"></i> Latest Notifications</h3>
+                <button type="button" class="btn-gov btn-gov-outline btn-sm jump-section-btn" data-target="secNotifications">View All</button>
+              </div>
+              <div id="cDashNotifs"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. Report a Road Problem + Interactive Map + GPS -->
+        <section id="secReport" class="citizen-section d-none">
+          <div class="two-col-grid" style="grid-template-columns:1.25fr 1fr;">
+            <div class="card-panel">
+              <div class="card-header-flex">
+                <h3 class="card-title"><i data-lucide="navigation" style="color:var(--secondary)"></i> Interactive Damage Location Map</h3>
+                <button type="button" id="useCurrentGpsBtn" class="btn-gov btn-gov-primary btn-sm">
+                  <i data-lucide="crosshair"></i> Use My Current Location
+                </button>
+              </div>
+
+              <label for="mapSearchInput" class="fw-semibold mb-1 d-block" style="font-size:12.5px;">
+                Enter your exact location, road name, area or landmark to find the location on the map.
+              </label>
+              <div class="map-search-bar">
+                <input type="text" id="mapSearchInput" class="form-control-gov" placeholder="Search your exact location: Road name, village, area, landmark or PIN code..." />
+                <button type="button" id="mapSearchBtn" class="btn-gov btn-gov-secondary">Search</button>
+              </div>
+              <div id="searchCandidatesBox" class="search-candidates-list d-none"></div>
+              <div id="gpsStatusBanner" class="gov-alert gov-alert-info d-none" style="font-size:12.5px;"></div>
+
+              <div id="userPortalMap" class="map-container-lg"></div>
+              <div class="text-muted mt-2" style="font-size:12px;">
+                Click anywhere on the map or <strong>drag the marker</strong> to pinpoint the damaged road. Coordinates convert automatically to a readable address.
+              </div>
+            </div>
+
+            <div class="card-panel">
+              <div class="card-header-flex">
+                <h3 class="card-title"><i data-lucide="alert-triangle" style="color:var(--warning)"></i> Road Complaint Form</h3>
+              </div>
+              <div id="reportFormError" class="gov-alert gov-alert-danger d-none"></div>
+              <form id="citizenReportForm" enctype="multipart/form-data">
+                <div class="form-grid" style="grid-template-columns:1fr 1fr;">
+                  <div class="form-group mb-2">
+                    <label for="repRoadName">Road Name *</label>
+                    <input type="text" id="repRoadName" class="form-control-gov" placeholder="e.g., MG Road Arterial" required />
+                  </div>
+                  <div class="form-group mb-2">
+                    <label for="repArea">Area / Locality *</label>
+                    <input type="text" id="repArea" class="form-control-gov" value="Zone A" required />
+                  </div>
+                </div>
+                <div class="form-grid" style="grid-template-columns:1fr 1fr;">
+                  <div class="form-group mb-2">
+                    <label for="repDistrict">District *</label>
+                    <input type="text" id="repDistrict" class="form-control-gov" value="Bengaluru Urban" required />
+                  </div>
+                  <div class="form-group mb-2">
+                    <label for="repState">State *</label>
+                    <input type="text" id="repState" class="form-control-gov" value="Karnataka" required />
+                  </div>
+                </div>
+                <div class="form-group mb-2">
+                  <label for="repAddress">Complete Address * <span class="text-muted fw-normal">(editable)</span></label>
+                  <input type="text" id="repAddress" class="form-control-gov" placeholder="Street, landmark, area, PIN code" required />
+                </div>
+                <div class="form-grid" style="grid-template-columns:1fr 1fr;">
+                  <div class="form-group mb-2">
+                    <label for="repType">Problem Type *</label>
+                    <select id="repType" class="form-control-gov" required>
+                      <option value="Pothole">Pothole</option>
+                      <option value="Damaged Road">Damaged Road</option>
+                      <option value="Broken Road">Broken Road</option>
+                      <option value="Waterlogging">Waterlogging</option>
+                      <option value="Road Cracks">Road Cracks</option>
+                      <option value="Damaged Footpath">Damaged Footpath</option>
+                      <option value="Drainage Problem">Drainage Problem</option>
+                      <option value="Other">Other</option>
+                    </select>
+                  </div>
+                  <div class="form-group mb-2">
+                    <label for="repSeverity">Severity *</label>
+                    <select id="repSeverity" class="form-control-gov" required>
+                      <option value="Low">Low</option>
+                      <option value="Medium" selected>Medium</option>
+                      <option value="High">High</option>
+                      <option value="Critical">Critical</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="form-grid" style="grid-template-columns:1fr 1fr;">
+                  <div class="form-group mb-2">
+                    <label for="repLat">Complaint Latitude *</label>
+                    <input type="number" id="repLat" class="form-control-gov" step="0.00001" value="12.97160" required />
+                  </div>
+                  <div class="form-group mb-2">
+                    <label for="repLng">Complaint Longitude *</label>
+                    <input type="number" id="repLng" class="form-control-gov" step="0.00001" value="77.59460" required />
+                  </div>
+                </div>
+                <div class="form-group mb-2">
+                  <label for="repDesc">Problem Description *</label>
+                  <textarea id="repDesc" class="form-control-gov" rows="2" placeholder="Describe the damage, hazard, and traffic disruption..." required></textarea>
+                </div>
+                <div class="form-group mb-2">
+                  <label for="repPhotos">Road Damage Photograph(s) * <span class="text-muted fw-normal">(Required &mdash; Camera or Gallery: JPG, JPEG, PNG, WebP, max 5)</span></label>
+                  <input type="file" id="repPhotos" class="form-control-gov" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" multiple required />
+                  <div id="photoPreviewGrid" class="photo-preview-grid"></div>
+                </div>
+                <div class="form-group mb-3">
+                  <label for="repRemarks">Optional Additional Remarks</label>
+                  <input type="text" id="repRemarks" class="form-control-gov" placeholder="Best access time or landmark hints" />
+                </div>
+                <button type="submit" id="submitReportBtn" class="btn-gov btn-gov-secondary w-100">
+                  <i data-lucide="send"></i> Submit Road Complaint
+                </button>
+              </form>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. My Reports -->
+        <section id="secMyReports" class="citizen-section d-none">
+          <div class="card-panel">
+            <div class="card-header-flex">
+              <h3 class="card-title"><i data-lucide="list-checks"></i> My Submitted Road Complaints</h3>
+            </div>
+            <div class="table-responsive-wrap">
+              <table class="gov-table">
+                <thead>
+                  <tr>
+                    <th>Complaint ID</th>
+                    <th>Road &amp; Problem</th>
+                    <th>Address &amp; Coords</th>
+                    <th>Priority</th>
+                    <th>Status</th>
+                    <th>Photos &amp; Proof</th>
+                    <th>Admin Remarks</th>
+                    <th>Track</th>
+                  </tr>
+                </thead>
+                <tbody id="myReportsBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. Track Complaint -->
+        <section id="secTrack" class="citizen-section d-none">
+          <div class="card-panel">
+            <div class="card-header-flex">
+              <h3 class="card-title"><i data-lucide="search"></i> Track Complaint Progress &amp; Completion Proof</h3>
+            </div>
+            <div class="map-search-bar mb-3">
+              <select id="trackComplaintSelect" class="form-control-gov"></select>
+              <button type="button" id="loadTrackBtn" class="btn-gov btn-gov-primary">View Progress</button>
+            </div>
+            <div id="trackDetailPanel"></div>
+          </div>
+        </section>
+
+        <!-- 5. Map View & Optional Live Location Sharing -->
+        <section id="secMapView" class="citizen-section d-none">
+          <div class="card-panel">
+            <div class="card-header-flex">
+              <h3 class="card-title"><i data-lucide="radio" style="color:var(--secondary)"></i> Optional Live Location Sharing with Admin</h3>
+              <span id="liveShareStatusChip" class="status-badge badge-neutral">Not Sharing</span>
+            </div>
+            <div class="gov-alert gov-alert-info" style="font-size:13px;">
+              <div>
+                <strong>Privacy &amp; Consent Notice:</strong> Live Citizen Location is completely optional and separate from your fixed Damaged Road Complaint Location. When enabled, only your latest GPS coordinate is shared with authorized administrators for field verification, and sharing automatically expires after 30 minutes or whenever you click Stop Sharing. Submitting complaints works even if GPS permission is denied.
+              </div>
+            </div>
+            <div class="form-grid mb-3">
+              <div class="form-group">
+                <label for="liveShareReportSelect">Associate with Complaint (Optional)</label>
+                <select id="liveShareReportSelect" class="form-control-gov">
+                  <option value="">-- General Live Verification Session --</option>
+                </select>
+              </div>
+              <div class="form-group d-flex align-items-end">
+                <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin:0;">
+                  <input type="checkbox" id="liveShareConsentChk" />
+                  <span>I explicitly consent to temporarily share my live GPS location with authorized admins.</span>
+                </label>
+              </div>
+            </div>
+            <div class="d-flex gap-2 flex-wrap mb-3">
+              <button type="button" id="startLiveShareBtn" class="btn-gov btn-gov-secondary">
+                <i data-lucide="play"></i> Share My Live Location with Admin
+              </button>
+              <button type="button" id="stopLiveShareBtn" class="btn-gov btn-gov-danger d-none">
+                <i data-lucide="square"></i> Stop Live Location Sharing
+              </button>
+            </div>
+            <div id="liveShareMetaText" class="text-muted mb-3" style="font-size:12.5px;"></div>
+            <div id="citizenOverviewMap" class="map-container-lg"></div>
+          </div>
+        </section>
+
+        <!-- 6. Notifications -->
+        <section id="secNotifications" class="citizen-section d-none">
+          <div class="card-panel">
+            <div class="card-header-flex">
+              <h3 class="card-title"><i data-lucide="bell"></i> Citizen Notifications</h3>
+            </div>
+            <div id="citizenNotifsList"></div>
+          </div>
+        </section>
+
+        <!-- 7. Security & Privacy Settings -->
+        <section id="secSecurity" class="citizen-section d-none">
+          <div class="two-col-grid">
+            <div class="card-panel">
+              <div class="card-header-flex">
+                <h3 class="card-title"><i data-lucide="lock"></i> Change Password</h3>
+              </div>
+              <form id="citizenSecPassForm">
+                <div class="form-group mb-2">
+                  <label for="cCurPass">Current Password</label>
+                  <input type="password" id="cCurPass" class="form-control-gov" required />
+                </div>
+                <div class="form-group mb-3">
+                  <label for="cNewPass">New Password (min 6 chars)</label>
+                  <input type="password" id="cNewPass" class="form-control-gov" minlength="6" required />
+                </div>
+                <button type="submit" class="btn-gov btn-gov-primary">Update Password</button>
+              </form>
+            </div>
+            <div class="card-panel">
+              <div class="card-header-flex">
+                <h3 class="card-title"><i data-lucide="shield"></i> Location &amp; Data Privacy Controls</h3>
+              </div>
+              <ul style="padding-left:18px;font-size:13px;color:#475569;">
+                <li>Passwords are hashed with <strong>Argon2id</strong> and never visible to admins or other users.</li>
+                <li>Only your own complaints and notifications are accessible to your session.</li>
+                <li>Fixed road complaint locations are stored with your report; temporary live GPS location is stored separately and stops immediately on logout or Stop Sharing.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="js/main.js"></script>
+  <script src="js/map_helper.js"></script>
+  <script src="js/user_portal.js"></script>
+</body>
+</html>

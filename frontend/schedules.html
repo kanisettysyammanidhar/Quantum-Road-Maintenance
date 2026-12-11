@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Schedule Results | Quantum Road Maintenance System</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body data-schedule-page="results">
+  <div class="app-layout">
+    <aside class="sidebar" id="appSidebar"></aside>
+    <div class="main-wrapper">
+      <header class="topbar" id="appTopbar"></header>
+      <main class="content-area">
+        <div class="card-panel">
+          <div class="card-header-flex">
+            <h3 class="card-title"><i data-lucide="table"></i> Saved Maintenance Schedules</h3>
+            <div class="d-flex gap-2 align-items-center">
+              <select id="filterSchedStatus" class="form-control-gov" style="width:auto;">
+                <option value="">All Statuses</option>
+                <option value="Recommended">Recommended</option>
+                <option value="Approved">Approved</option>
+                <option value="In Progress">In Progress</option>
+                <option value="Completed">Completed</option>
+                <option value="Cancelled">Cancelled</option>
+              </select>
+              <a href="scheduling.html" class="btn-gov btn-gov-primary btn-sm">Generate New Schedule</a>
+            </div>
+          </div>
+
+          <div class="table-responsive-wrap">
+            <table class="gov-table">
+              <thead>
+                <tr>
+                  <th>Road Name</th>
+                  <th>Location</th>
+                  <th>Priority</th>
+                  <th>Traffic</th>
+                  <th>Maintenance Date</th>
+                  <th>Start</th>
+                  <th>End</th>
+                  <th>Assigned Team</th>
+                  <th>Est. Cost</th>
+                  <th>Disruption</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="savedSchedulesBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Edit Schedule Modal-style inline card -->
+        <div id="editSchedulePanel" class="card-panel d-none" style="border-color:var(--primary);">
+          <div class="card-header-flex">
+            <h3 class="card-title"><i data-lucide="edit"></i> Edit Schedule #<span id="editSchedIdLabel"></span></h3>
+            <button type="button" id="closeEditSchedBtn" class="btn-gov btn-gov-outline btn-sm">Close</button>
+          </div>
+          <form id="editScheduleForm">
+            <input type="hidden" id="editSchedId" />
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="editSchedDate">Maintenance Date</label>
+                <input type="date" id="editSchedDate" class="form-control-gov" required />
+              </div>
+              <div class="form-group">
+                <label for="editSchedStart">Start Time</label>
+                <input type="time" id="editSchedStart" class="form-control-gov" required />
+              </div>
+              <div class="form-group">
+                <label for="editSchedEnd">End Time</label>
+                <input type="time" id="editSchedEnd" class="form-control-gov" required />
+              </div>
+              <div class="form-group">
+                <label for="editSchedTeam">Assigned Team</label>
+                <select id="editSchedTeam" class="form-control-gov"></select>
+              </div>
+            </div>
+            <button type="submit" class="btn-gov btn-gov-primary mt-3">Save Schedule Changes</button>
+          </form>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="js/main.js"></script>
+  <script src="js/schedules.js"></script>
+</body>
+</html>

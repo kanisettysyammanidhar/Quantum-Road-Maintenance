@@ -1,0 +1,12 @@
+road_id,constraint_type,constraint_value
+1,conflict_road,2
+2,conflict_road,1
+3,conflict_road,5
+5,conflict_road,3
+4,conflict_road,9
+9,conflict_road,4
+1,preferred_slot,Night Off-Peak
+2,emergency_protected,True
+3,preferred_slot,Night Off-Peak
+5,preferred_slot,Night Off-Peak
+10,emergency_protected,True

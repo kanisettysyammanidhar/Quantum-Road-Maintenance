@@ -1,0 +1,13 @@
+road_id,traffic_level,estimated_disruption,time_period,alternative_route,data_source
+1,High,88.5,Peak Morning (08:00-12:00),Residency Parallel Road via Zone A,Simulated Sample Data
+2,High,92.0,Peak Morning (08:00-12:00),Ambulance Relief Lane via Ring West,Simulated Sample Data
+3,High,84.0,Peak Evening (16:00-20:00),IT Corridor Inner Loop,Simulated Sample Data
+4,Medium,58.5,Mid-Day (12:00-16:00),Goods Shed Service Road,Simulated Sample Data
+5,High,79.0,Peak Evening (16:00-20:00),Old River Bridge Route,Simulated Sample Data
+6,Medium,52.0,Peak Morning (08:00-12:00),Hostel Perimeter Road,Simulated Sample Data
+7,Medium,61.0,Night Off-Peak (22:00-04:00),Factory Rear Gate Bypass,Simulated Sample Data
+8,Low,24.5,Mid-Day (12:00-16:00),Park Avenue Detour,Simulated Sample Data
+9,High,81.0,Mid-Day (12:00-16:00),Town Hall Ring Lane,Simulated Sample Data
+10,High,75.0,Night Off-Peak (22:00-04:00),Cargo Terminal Link,Simulated Sample Data
+11,Low,19.0,Night Off-Peak (22:00-04:00),Colony Sector 2 Lane,Simulated Sample Data
+12,Medium,47.0,Night Off-Peak (22:00-04:00),Coastal Service Way,Simulated Sample Data
